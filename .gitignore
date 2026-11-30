@@ -1,0 +1,16 @@
+node_modules/
+.svelte-kit/
+build/
+release/
+release-signed/
+.DS_Store
+test-results/
+electron/speech-mac
+.env
+.env.*
+*.pem
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
+.impeccable/
