@@ -60,7 +60,7 @@ For a signed Mac release, install a Developer ID Application certificate with it
 
 To build the other Mac architecture on the same machine, use `npm run package:mac:signed -- x64` or `npm run package:mac:signed -- arm64`. The native speech helper is compiled for the selected architecture before packaging. Signed output is separated into `release-signed/x64/` and `release-signed/arm64/`.
 
-Certificates and credentials stay outside the project. The CI workflow builds unsigned test installers; it does not have your signing credentials. Signed Mac releases are built locally and uploaded after verification. CI preserves existing release assets so rerunning a workflow cannot replace signed downloads with unsigned builds.
+Certificates and credentials stay outside the project. The CI workflow builds unsigned test installers; it does not have your signing credentials. Signed Mac releases are built locally and uploaded after verification. New workflow runs preserve existing release assets. Avoid rerunning the original v1.1.0 build, which predates that protection and could overwrite signed downloads.
 
 ```sh
 npm run check
