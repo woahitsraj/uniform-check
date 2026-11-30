@@ -58,6 +58,8 @@ Build the macOS DMG/ZIP on a Mac and the Windows NSIS installer on Windows. Outp
 
 For a signed Mac release, install a Developer ID Application certificate with its private key and configure a `notarytool` Keychain profile named `uniform-check-notary`. Then run `npm run package:mac:signed`. Set `APPLE_KEYCHAIN_PROFILE` to use another profile, and `CSC_NAME` to select a certificate if more than one is installed. This command requires signing and notarization, signs the native speech helper too, and verifies the stapled app with Gatekeeper. Installers go in `release-signed/`.
 
+To build the other Mac architecture on the same machine, use `npm run package:mac:signed -- x64` or `npm run package:mac:signed -- arm64`. The native speech helper is compiled for the selected architecture before packaging.
+
 Certificates and credentials stay outside the project. The existing CI workflow builds unsigned test installers; it does not have your signing credentials.
 
 ```sh

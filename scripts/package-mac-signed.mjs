@@ -3,6 +3,8 @@ import path from 'node:path';
 
 try {
   if (process.platform !== 'darwin') throw new Error('Signed Mac releases must be built on macOS.');
+  const arch = process.argv[2] || process.arch;
+  if (!['arm64', 'x64'].includes(arch)) throw new Error('Mac target must be arm64 or x64.');
   if (process.env.CSC_IDENTITY_AUTO_DISCOVERY === 'false') throw new Error('Code signing is disabled by CSC_IDENTITY_AUTO_DISCOVERY.');
   const identities = execFileSync('/usr/bin/security', ['find-identity', '-v', '-p', 'codesigning'], { encoding: 'utf8' });
   const certificates = [...identities.matchAll(/"(Developer ID Application: [^"]+)"/g)].map((m) => m[1]);
@@ -18,14 +20,14 @@ try {
   try { execFileSync('/usr/bin/xcrun', historyArgs, { stdio: 'pipe' }); }
   catch { throw new Error(`Notarization profile "${profile}" is unavailable. Store notarization credentials in Keychain first.`); }
 
-  execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
-  const env = { ...process.env, CSC_NAME: selected || certificates[0], APPLE_KEYCHAIN_PROFILE: profile };
+  const env = { ...process.env, UNIFORM_TARGET_ARCH: arch, CSC_NAME: selected || certificates[0], APPLE_KEYCHAIN_PROFILE: profile };
   for (const key of ['APPLE_ID', 'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_API_KEY', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER']) delete env[key];
-  execFileSync(process.execPath, ['node_modules/electron-builder/cli.js', '--mac', 'dmg', 'zip', '--publish', 'never', '--config', 'electron-builder.signed.cjs'], {
+  execFileSync('npm', ['run', 'build'], { stdio: 'inherit', env });
+  execFileSync(process.execPath, ['node_modules/electron-builder/cli.js', '--mac', 'dmg', 'zip', `--${arch}`, '--publish', 'never', '--config', 'electron-builder.signed.cjs'], {
     stdio: 'inherit',
     env
   });
-  const app = path.resolve('release-signed', process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'Uniform Check.app');
+  const app = path.resolve('release-signed', arch === 'arm64' ? 'mac-arm64' : 'mac', 'Uniform Check.app');
   execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' });
   execFileSync('/usr/bin/xcrun', ['stapler', 'validate', app], { stdio: 'inherit' });
   execFileSync('/usr/sbin/spctl', ['--assess', '--type', 'execute', '--verbose=2', app], { stdio: 'inherit' });
