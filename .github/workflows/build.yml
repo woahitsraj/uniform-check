@@ -46,7 +46,14 @@ jobs:
           shopt -s nullglob
           files=(release/*.dmg release/*.zip release/*.exe)
           test ${#files[@]} -gt 0
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+          for file in "${files[@]}"; do
+            name="${file##*/}"
+            if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
+              echo "Keeping existing download: $name"
+            else
+              gh release upload "$RELEASE_TAG" "$file"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: Uniform-Check-${{ matrix.platform }}

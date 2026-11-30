@@ -8,7 +8,7 @@ Get the installer from [GitHub Releases](https://github.com/woahitsraj/uniform-c
 
 The Mac app requires macOS 14 or newer.
 
-Current installers are unsigned. macOS may block the app until you approve it in System Settings > Privacy & Security. Windows may show a SmartScreen warning. Apple signing and notarization are being set up; a signed Mac release will replace this manual approval step. Do not disable system security settings.
+The Mac downloads in [Uniform Check 1.1.0](https://github.com/woahitsraj/uniform-check/releases/tag/v1.1.0) are Developer ID signed, notarized by Apple, and include stapled notarization tickets. Windows is currently unsigned and may show a SmartScreen warning. Do not disable system security settings.
 
 ## Run
 
@@ -58,9 +58,9 @@ Build the macOS DMG/ZIP on a Mac and the Windows NSIS installer on Windows. Outp
 
 For a signed Mac release, install a Developer ID Application certificate with its private key and configure a `notarytool` Keychain profile named `uniform-check-notary`. Then run `npm run package:mac:signed`. Set `APPLE_KEYCHAIN_PROFILE` to use another profile, and `CSC_NAME` to select a certificate if more than one is installed. This command requires signing and notarization, signs the native speech helper too, and verifies the stapled app with Gatekeeper. Installers go in `release-signed/`.
 
-To build the other Mac architecture on the same machine, use `npm run package:mac:signed -- x64` or `npm run package:mac:signed -- arm64`. The native speech helper is compiled for the selected architecture before packaging.
+To build the other Mac architecture on the same machine, use `npm run package:mac:signed -- x64` or `npm run package:mac:signed -- arm64`. The native speech helper is compiled for the selected architecture before packaging. Signed output is separated into `release-signed/x64/` and `release-signed/arm64/`.
 
-Certificates and credentials stay outside the project. The existing CI workflow builds unsigned test installers; it does not have your signing credentials.
+Certificates and credentials stay outside the project. The CI workflow builds unsigned test installers; it does not have your signing credentials. Signed Mac releases are built locally and uploaded after verification. CI preserves existing release assets so rerunning a workflow cannot replace signed downloads with unsigned builds.
 
 ```sh
 npm run check
